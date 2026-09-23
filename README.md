@@ -41,6 +41,52 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --reload
 ```
 
+### Local Infrastructure
+
+The included [docker-compose.yml](docker-compose.yml) provisions all required
+local infrastructure:
+
+| Service | Container image | Host port | Local connection | Default credentials |
+| --- | --- | ---: | --- | --- |
+| PostgreSQL | `postgres:16-alpine` | `5432` | `postgresql+asyncpg://postgres:postgres@localhost:5432/ragdb` | user `postgres`, password `postgres`, database `ragdb` |
+| Redis | `redis:7-alpine` | `6379` | `redis://localhost:6379/0` | no password |
+| Qdrant | `qdrant/qdrant:latest` | `6333` | `http://localhost:6333` | no authentication |
+
+Start the services and confirm their containers are healthy:
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+The PostgreSQL and Redis containers include Docker health checks. Qdrant is
+available at `http://localhost:6333/dashboard` and its API is available at
+`http://localhost:6333`. After the containers are ready, apply the database
+migrations and start the API:
+
+```bash
+uv run alembic upgrade head
+uv run uvicorn app.main:app --reload --port 8000
+```
+
+Check all three dependencies through the application health endpoint:
+
+```bash
+curl http://localhost:8000/health
+```
+
+Stop the local services when finished:
+
+```bash
+docker compose down
+```
+
+To remove the persisted PostgreSQL and Qdrant data volumes as well:
+
+```bash
+docker compose down -v
+```
+
 The API is available at `http://localhost:8000`. Interactive OpenAPI
 documentation is available at `http://localhost:8000/docs`, and the service
 health endpoint is `http://localhost:8000/health`.
