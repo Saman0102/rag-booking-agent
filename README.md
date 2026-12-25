@@ -1,4 +1,4 @@
-# PM Task RAG Backend
+# RAG Backend
 
 A typed FastAPI backend for document ingestion, custom retrieval-augmented
 generation, conversational memory, and LLM-assisted interview booking.
